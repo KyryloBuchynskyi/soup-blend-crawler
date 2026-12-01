@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="uk">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Скелет у шафі — Суповий набір Темного Лорда</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+
+<body>
+  <!-- ЄДИНЕ ВЕРХНЄ МЕНЮ САЙТУ -->
+  <header class="navbar">
+    <div class="nav-inner">
+      <a href="index.html" class="nav-brand">
+        <span class="nav-brand-icon">💀</span>
+        <span class="nav-brand-text">Суповий набір <span>Темного Лорда</span></span>
+      </a>
+      <nav class="nav-links" aria-label="Головне меню">
+        <a href="skeleton.html" class="nav-link primary active">💀 Скелет у шафі (Грати)</a>
+        <a href="dm.html" class="nav-link">🔮 Кухня Темного Лорда</a>
+        <a href="rules.html" class="nav-link">📜 Інструкція з кісток</a>
+        <a href="contacts.html" class="nav-link">🎲 Кинути кістку розробнику</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ПАНЕЛЬ ДІЙ ПЕРСОНАЖА ТА КНОПКА ГРОБНИЦІ -->
+  <div class="char-toolbar">
+    <div class="topbar-actions">
+      <button id="btnGenerateChar" class="btn btn-primary">🎲 Створити / Перегенерувати</button>
+      <button id="btnExport" class="btn btn-ghost" title="Зберегти персонажа у файл">💾 Зберегти</button>
+      <label class="btn btn-ghost" title="Завантажити персонажа з файлу">
+        📂 Завантажити <input id="inputImport" type="file" accept=".json" hidden />
+      </label>
+    </div>
+
+    <button type="button" id="btnToggleLobby" class="lobby-toggle-btn">
+      <span class="lobby-dot" id="lobbyDot"></span>
+      <span id="lobbyBtnLabel">⚰️ Гробниця (Лобі): Офлайн</span>
+    </button>
+  </div>
+
+  <!-- ВИСУВНИЙ БЛОК ВВЕДЕННЯ КОДУ ГРОБНИЦІ (ЗАГЛУШКА) -->
+  <div id="lobbyDrawer" class="lobby-drawer">
+    <div class="lobby-drawer-inner">
+      <div class="lobby-form">
+        <label for="inputLobbyCode" style="font-size: 13px; font-weight: 700; color: var(--accent);">
+          ⚰️ Номер гробниці:
+        </label>
+        <input
+          type="text"
+          id="inputLobbyCode"
+          class="lobby-input"
+          maxlength="12"
+          placeholder="НАПР. SKEL-666"
+        />
+        <button type="button" id="btnConnectLobby" class="btn btn-primary">🔗 Увійти в склеп</button>
+        <button type="button" id="btnDisconnectLobby" class="btn btn-danger btn-sm" hidden>Вийти</button>
+      </div>
+      <div class="lobby-status-text" id="lobbyStatusText">
+        Введи код гробниці від Майстра, щоб синхронізувати перекури, довгий відпочинок та роздачу луту.
+      </div>
+    </div>
+  </div>
+
+  <main class="layout">
+    <!-- ЛІВА КОЛОНКА: Стати, Душа, Клас, Навички/Закляття -->
+    <section id="characterSheet" class="panel sheet-panel"></section>
+
+    <!-- ЦЕНТРАЛЬНА КОЛОНКА: Скелет та Здоров'я кісток -->
+    <section id="skeletonPanel" class="panel skeleton-panel"></section>
+
+    <!-- ПРАВА КОЛОНКА: Інвентар гравця, Тест луту, Лог -->
+    <section class="panel sidebar-panel">
+      <div id="inventoryPanel" class="card"></div>
+
+      <!-- Тестовий блок (можна легко видалити або сховати атрибутом hidden) -->
+      <div id="debugLootPanel" class="card" style="border-style: dashed; opacity: 0.9;">
+        <h3>🧪 Тест генератора луту</h3>
+        <div class="loot-controls">
+          <!-- Кістки -->
+          <div style="display:inline-flex; gap:4px; align-items:center">
+            <select id="lootBoneType">
+              <option value="">🎲 Випадкова кістка</option>
+            </select>
+            <button class="btn btn-sm" data-loot="bone">+ Кістка</button>
+          </div>
+
+          <!-- Броня -->
+          <div style="display:inline-flex; gap:4px; align-items:center">
+            <select id="lootArmorType">
+              <option value="">🎲 Випадкова броня</option>
+            </select>
+            <button class="btn btn-sm" data-loot="armor">+ Броня</button>
+          </div>
+          <button class="btn btn-sm" data-loot="weapon">+ Зброя</button>
+          <button class="btn btn-sm" data-loot="potion">+ Зілля</button>
+        </div>
+      </div>
+
+      <div id="logPanel" class="card log-card"></div>
+    </section>
+  </main>
+
+  <!-- Модальне вікно генерації скелета -->
+  <dialog id="newCharModal" class="modal">
+    <form method="dialog" id="newCharForm">
+      <h3>Створення скелета</h3>
+      <label>Ім'я персонажа:
+        <input type="text" name="name" placeholder="Кістян, Черепуха..." />
+      </label>
+      <label>Душа (передісторія):
+        <select name="soulId" id="selectSoul"></select>
+      </label>
+      <label>Клас:
+        <select name="classId" id="selectClass"></select>
+      </label>
+      <label class="checkbox-row">
+        <input type="checkbox" name="randomizeBones" checked />
+        Випадкові розміри та походження кісток
+      </label>
+      <div class="modal-actions">
+        <button type="button" id="btnCancelModal" class="btn btn-ghost">Скасувати</button>
+        <button type="submit" class="btn btn-primary">Створити</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Приховані елементи відпочинку, щоб не ламати прив'язки в js/ui.js -->
+  <div hidden aria-hidden="true">
+    <button id="btnShortRest" type="button">Перекур <span id="shortRestCounter">0/2</span></button>
+    <button id="btnLongRest" type="button">Довгий відпочинок</button>
+  </div>
+
+  <!-- Логіка заглушки підключення до гробниці (лобі) -->
+  <script>
+    (() => {
+      const btnToggle = document.getElementById('btnToggleLobby');
+      const drawer = document.getElementById('lobbyDrawer');
+      const inputCode = document.getElementById('inputLobbyCode');
+      const btnConnect = document.getElementById('btnConnectLobby');
+      const btnDisconnect = document.getElementById('btnDisconnectLobby');
+      const statusText = document.getElementById('lobbyStatusText');
+      const btnLabel = document.getElementById('lobbyBtnLabel');
+      const dot = document.getElementById('lobbyDot');
+
+      btnToggle.addEventListener('click', () => {
+        drawer.classList.toggle('open');
+        if (drawer.classList.contains('open')) inputCode.focus();
+      });
+
+      btnConnect.addEventListener('click', () => {
+        const code = inputCode.value.trim().toUpperCase();
+        if (!code) {
+          statusText.innerHTML = '<span style="color: var(--danger);">⚠️ Спочатку введи номер гробниці (наприклад, SKEL-666).</span>';
+          inputCode.focus();
+          return;
+        }
+
+        dot.classList.add('connected');
+        btnLabel.textContent = `⚰️ Гробниця: ${code}`;
+        inputCode.disabled = true;
+        btnConnect.hidden = true;
+        btnDisconnect.hidden = false;
+        statusText.innerHTML = `<span style="color: var(--success);">🟢 Підключено до гробниці <strong>${code}</strong></span> (демо-режим: очікування живого сервера Майстра).`;
+      });
+
+      btnDisconnect.addEventListener('click', () => {
+        dot.classList.remove('connected');
+        btnLabel.textContent = '⚰️ Гробниця (Лобі): Офлайн';
+        inputCode.disabled = false;
+        btnConnect.hidden = false;
+        btnDisconnect.hidden = true;
+        statusText.textContent = 'Відключено від гробниці. Перекури та відпочинок керуються локально.';
+      });
+    })();
+  </script>
+
+  <script type="module" src="js/ui.js"></script>
+</body>
+
+</html>

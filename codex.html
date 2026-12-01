@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Інструкція з кісток: Душі, Кістки та Класи</title>
+  <link rel="stylesheet" href="css/landing.css" />
+  <style>
+    .filter-bar {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .filter-input, .filter-select {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 8px 12px;
+      border-radius: 6px;
+      font-size: 14px;
+    }
+    .filter-input {
+      flex: 1;
+      min-width: 220px;
+    }
+    .filter-input:focus, .filter-select:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+    .two-col-tables {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 16px;
+    }
+    .mod-pos { color: var(--success); font-weight: 700; }
+    .mod-neg { color: var(--danger); font-weight: 700; }
+  </style>
+</head>
+<body class="landing-page">
+
+  <header class="navbar">
+    <div class="nav-inner">
+      <a href="index.html" class="nav-brand">
+        <span class="nav-brand-icon">💀</span>
+        <span class="nav-brand-text">Суповий набір <span>Темного Лорда</span></span>
+      </a>
+      <nav class="nav-links" aria-label="Головне меню">
+        <a href="skeleton.html" class="nav-link primary">💀 Скелет у шафі (Грати)</a>
+        <a href="dm.html" class="nav-link">🔮 Кухня Темного Лорда</a>
+        <a href="rules.html" class="nav-link active">📜 Інструкція з кісток</a>
+        <a href="contacts.html" class="nav-link">🎲 Кинути кістку розробнику</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="rules-wrapper">
+    <div class="rules-header">
+      <h1>🧬 Кодекс <span>Душ, Кісток та Класів</span></h1>
+      <p>
+        Повний довідник того, ким ти був до смерті, з чого тебе зліпили у склепі та яку професію нав'язав Темний Лорд.
+      </p>
+    </div>
+
+    <!-- НАВІГАЦІЯ РОЗДІЛІВ ПРАВИЛ -->
+    <nav class="rules-tabs" aria-label="Розділи правил">
+      <a href="rules.html" class="rules-tab">1. Основи, Анатомія та Бій</a>
+      <a href="codex.html" class="rules-tab active">2. Душі, Кістки та Класи</a>
+      <a href="arsenal.html" class="rules-tab">3. Зброя, Броня, Зілля та Додаток 1</a>
+    </nav>
+
+    <!-- 1. ДУШІ -->
+    <section class="rule-section">
+      <h2>👻 Передісторії Душ (<span id="soulsCount">0</span>)</h2>
+      <p>
+        Стартові параметри будь-якої душі без кісток: <strong>усі характеристики = 3</strong>, <strong>Броня = 5</strong>, <strong>ХП = 5</strong>, <strong>швидкість = 1 м</strong>. Передісторія додає унікальну особливість із минулого життя.
+      </p>
+
+      <div class="filter-bar">
+        <input type="search" id="soulSearch" class="filter-input" placeholder="🔍 Пошук душі за назвою або ефектом..." />
+        <select id="soulRarityFilter" class="filter-select">
+          <option value="all">Усі рідкісності</option>
+          <option value="1">Звичайна (1)</option>
+          <option value="2">Рідкісна (2)</option>
+          <option value="3">Епічна (3)</option>
+        </select>
+      </div>
+
+      <div class="anatomy-grid" id="soulsGrid"></div>
+    </section>
+
+    <!-- 2. КІСТКИ: ДЖЕРЕЛА, ВИДИ, РОЗМІРИ, СТАНИ -->
+    <section class="rule-section">
+      <h2>🦴 Конструктор Кісток</h2>
+      <p>
+        Кожна знайдена кістка складається з <strong>Джерела</strong>, <strong>Виду</strong>, <strong>Розміру</strong> та <strong>Стану</strong> — усі їхні бонуси підсумовуються.
+      </p>
+
+      <div class="two-col-tables">
+        <div>
+          <h3>Джерело кістки</h3>
+          <div class="table-wrap">
+            <table class="rule-table">
+              <thead>
+                <tr>
+                  <th>Джерело</th>
+                  <th>Бонус</th>
+                  <th>Рідк.</th>
+                </tr>
+              </thead>
+              <tbody id="boneSourcesBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div>
+          <h3>Вид кістки та кріплення</h3>
+          <div class="table-wrap">
+            <table class="rule-table">
+              <thead>
+                <tr>
+                  <th>Вид</th>
+                  <th>Бонус</th>
+                  <th>Кріплення</th>
+                </tr>
+              </thead>
+              <tbody id="boneTypesBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="two-col-tables" style="margin-top: 16px;">
+        <div>
+          <h3>Розмір кістки</h3>
+          <div class="table-wrap">
+            <table class="rule-table">
+              <thead>
+                <tr>
+                  <th>Розмір</th>
+                  <th>Модифікатори</th>
+                  <th>Слоти</th>
+                </tr>
+              </thead>
+              <tbody id="boneSizesBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div>
+          <h3>Стан кістки</h3>
+          <div class="table-wrap">
+            <table class="rule-table">
+              <thead>
+                <tr>
+                  <th>Стан</th>
+                  <th>Вплив</th>
+                </tr>
+              </thead>
+              <tbody id="boneStatesBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="callout-box">
+        <strong>Логіка слотів тілобудови:</strong> Звичайний <strong>Торс</strong> має по 2 кріплення для ший, лівих рук, правих рук, тазів і верхніх торсів. Звичайний <strong>Таз</strong> тримає 1 торс, ліву ногу, праву ногу та ще 1 нижній таз. <strong>Шия</strong> тримає 1 голову. Карликові та малі кістки зменшують кількість слотів на <strong>−1</strong> (мінімум 1), а довгі та гігантські — збільшують на <strong>+1</strong>.
+      </div>
+    </section>
+
+    <!-- 3. КОМПЛЕКТИ (СЕТИ) КІСТОК -->
+    <section class="rule-section">
+      <h2>✨ Комплекти (Сети) кісток</h2>
+      <p>
+        Якщо вдало поєднати кістки на манекені, активуються синергії сетів. Навіть якщо кістка пошкоджена — вона все одно рахується для комплекту!
+      </p>
+      <div class="anatomy-grid" id="boneSetsGrid"></div>
+    </section>
+
+    <!-- 4. КЛАСИ -->
+    <section class="rule-section">
+      <h2>⚔️ Класи скелетів (<span id="classesCount">0</span>)</h2>
+      <p>
+        Клас призначається під час ритуалу і визначає, зброю та обладунки з якими «присмаками» зможе активувати скелет, а також від якої характеристики рахується магія.
+      </p>
+      <div class="table-wrap">
+        <table class="rule-table">
+          <thead>
+            <tr>
+              <th>Клас</th>
+              <th>Основна характеристика</th>
+              <th>Стартова здібність / фокус</th>
+            </tr>
+          </thead>
+          <tbody id="classesBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <div class="next-page-bar">
+      <a href="rules.html" class="btn-hero btn-hero-rules">← Назад: Основи та Бій</a>
+      <a href="arsenal.html" class="btn-hero btn-hero-play">Далі: Зброя, Броня, Зілля та Додаток 1 →</a>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    Епічні пригоди супового набору Темного Лорда • Зібрано з кісток, коду та любові до D&D
+  </footer>
+
+  <script type="module">
+    import {
+      SOULS,
+      BONE_SOURCES,
+      BONE_TYPES,
+      BONE_SIZES,
+      BONE_STATES,
+      BONE_SETS,
+      CLASSES,
+      APPENDIX_ABILITIES
+    } from './js/data.js';
+
+    const STAT_NAMES = {
+      str: 'Сила',
+      dex: 'Спритність',
+      con: 'Статура',
+      int: 'Інтелект',
+      wis: 'Мудрість',
+      cha: 'Харизма',
+      ac: 'Броня (КБ)',
+      hpMax: 'Макс. ХП',
+      speed: 'Швидкість (м)',
+      damage: 'Шкода'
+    };
+
+    const SLOT_NAMES = {
+      neck: 'Шия',
+      torso: 'Торс',
+      torsoTop: 'Верх торса',
+      torsoPelvis: 'Низ торса',
+      pelvisTop: 'Верх таза',
+      pelvisBottom: 'Низ таза',
+      leftArm: 'Ліве плече',
+      rightArm: 'Праве плече',
+      leftLeg: 'Ліве стегно',
+      rightLeg: 'Праве стегно'
+    };
+
+    const RARITY_LABELS = {
+      1: 'Звичайна',
+      2: 'Рідкісна',
+      3: 'Епічна'
+    };
+
+    const ABILITIES_MAP = Object.fromEntries(APPENDIX_ABILITIES.items.map(a => [a.id, a]));
+
+    function formatModifiers(mods) {
+      if (!mods || Object.keys(mods).length === 0) return '<span class="muted">Без змін</span>';
+      return Object.entries(mods).map(([key, val]) => {
+        const label = STAT_NAMES[key] || key;
+        const sign = val > 0 ? `+${val}` : `${val}`;
+        const cls = val > 0 ? 'mod-pos' : 'mod-neg';
+        return `<span class="${cls}">${sign} ${label}</span>`;
+      }).join(', ');
+    }
+
+    // Рендер Душ із пошуком
+    const soulsGrid = document.getElementById('soulsGrid');
+    const soulSearch = document.getElementById('soulSearch');
+    const soulRarityFilter = document.getElementById('soulRarityFilter');
+    document.getElementById('soulsCount').textContent = SOULS.length;
+
+    function renderSouls() {
+      const q = soulSearch.value.trim().toLowerCase();
+      const rarity = soulRarityFilter.value;
+
+      const filtered = SOULS.filter(s => {
+        const matchRarity = rarity === 'all' || String(s.rarity) === rarity;
+        const matchQuery = !q || s.name.toLowerCase().includes(q) || s.description.toLowerCase().includes(q);
+        return matchRarity && matchQuery;
+      });
+
+      soulsGrid.innerHTML = filtered.length
+        ? filtered.map(s => `
+            <div class="anatomy-card">
+              <div class="anatomy-card-title" style="justify-content: space-between;">
+                <span>👻 ${s.name}</span>
+                <span class="pill pill-rare-${s.rarity}">${RARITY_LABELS[s.rarity] || s.rarity}</span>
+              </div>
+              <p>${s.description}</p>
+            </div>
+          `).join('')
+        : '<p class="muted">Нічого не знайдено за вашим запитом.</p>';
+    }
+
+    soulSearch.addEventListener('input', renderSouls);
+    soulRarityFilter.addEventListener('change', renderSouls);
+    renderSouls();
+
+    // Джерела кісток
+    document.getElementById('boneSourcesBody').innerHTML = BONE_SOURCES.items.map(src => `
+      <tr>
+        <td><strong>${src.name}</strong></td>
+        <td>${formatModifiers(src.modifiers)}</td>
+        <td><span class="pill pill-rare-${src.rarity}">${RARITY_LABELS[src.rarity]}</span></td>
+      </tr>
+    `).join('');
+
+    // Види кісток
+    document.getElementById('boneTypesBody').innerHTML = BONE_TYPES.items.map(t => {
+      const attach = (t.canAttachTo || []).map(s => SLOT_NAMES[s] || s).join(', ');
+      return `
+        <tr>
+          <td><strong>${t.name}</strong></td>
+          <td>${formatModifiers(t.modifiers)}</td>
+          <td class="muted">${attach || 'Основа'}</td>
+        </tr>
+      `;
+    }).join('');
+
+    // Розміри кісток
+    document.getElementById('boneSizesBody').innerHTML = BONE_SIZES.items.map(sz => {
+      const slotTxt = sz.slotMod === 0 ? '0' : (sz.slotMod > 0 ? `+${sz.slotMod}` : `${sz.slotMod}`);
+      return `
+        <tr>
+          <td><strong>${sz.name}</strong></td>
+          <td>${formatModifiers(sz.modifiers)}</td>
+          <td><strong>${slotTxt}</strong></td>
+        </tr>
+      `;
+    }).join('');
+
+    // Стани кісток
+    document.getElementById('boneStatesBody').innerHTML = BONE_STATES.map(st => {
+      let note = formatModifiers(st.modifiers);
+      if (st.losesTypeBonus) note = '<span class="mod-neg">Втрачає бонус виду кістки</span>';
+      return `
+        <tr>
+          <td><strong>${st.name}</strong></td>
+          <td>${note}</td>
+        </tr>
+      `;
+    }).join('');
+
+    // Комплекти кісток
+    document.getElementById('boneSetsGrid').innerHTML = BONE_SETS.map(set => `
+      <div class="anatomy-card">
+        <div class="anatomy-card-title">✨ ${set.name}</div>
+        <p style="margin-bottom: 8px;">${set.description}</p>
+        <div><strong>Бонус:</strong> ${formatModifiers(set.modifiers)}</div>
+      </div>
+    `).join('');
+
+    // Класи
+    document.getElementById('classesCount').textContent = CLASSES.length;
+    document.getElementById('classesBody').innerHTML = CLASSES.map(cls => {
+      const abilities = (cls.addAbilities || [])
+        .map(id => ABILITIES_MAP[id])
+        .filter(Boolean)
+        .map(ab => `<strong>${ab.name}</strong> <span class="muted">(${ab.type})</span>`)
+        .join(', ');
+
+      return `
+        <tr>
+          <td><strong>${cls.name}</strong></td>
+          <td>${STAT_NAMES[cls.primaryStat] || cls.primaryStat}</td>
+          <td>${abilities || '—'}</td>
+        </tr>
+      `;
+    }).join('');
+  </script>
+
+</body>
+</html>

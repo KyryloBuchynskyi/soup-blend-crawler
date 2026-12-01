@@ -1,91 +1,195 @@
 <!DOCTYPE html>
 <html lang="uk">
-
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Лист Скелета — D&D Трекер Гравця</title>
-  <link rel="stylesheet" href="css/style.css" />
+  <title>Епічні пригоди супового набору Темного Лорда</title>
+  <link rel="stylesheet" href="css/landing.css" />
 </head>
+<body class="landing-page">
 
-<body>
-  <header class="topbar">
-    <div class="brand">💀 Лист Скелета</div>
-    <div class="topbar-actions">
-      <button id="btnGenerateChar" class="btn btn-primary">🎲 Створити / Перегенерувати</button>
-      <button id="btnShortRest" class="btn">🔥 Перекур <span id="shortRestCounter">0/2</span></button>
-      <button id="btnLongRest" class="btn">⛺ Довгий відпочинок</button>
-      <button id="btnExport" class="btn btn-ghost" title="Зберегти персонажа у файл">💾 Зберегти</button>
-      <label class="btn btn-ghost" title="Завантажити персонажа з файлу">
-        📂 Завантажити <input id="inputImport" type="file" accept=".json" hidden />
-      </label>
+  <header class="navbar">
+    <div class="nav-inner">
+      <a href="index.html" class="nav-brand">
+        <span class="nav-brand-icon">💀</span>
+        <span class="nav-brand-text">Суповий набір <span>Темного Лорда</span></span>
+      </a>
+      <nav class="nav-links" aria-label="Головне меню">
+        <a href="skeleton.html" class="nav-link primary">💀 Скелет у шафі (Грати)</a>
+        <a href="dm.html" class="nav-link">🔮 Кухня Темного Лорда</a>
+        <a href="rules.html" class="nav-link">📜 Інструкція з кісток</a>
+        <a href="contacts.html" class="nav-link">🎲 Кинути кістку розробнику</a>
+      </nav>
     </div>
   </header>
 
-  <main class="layout">
-    <!-- ЛІВА КОЛОНКА: Стати, Душа, Клас, Навички/Закляття -->
-    <section id="characterSheet" class="panel sheet-panel"></section>
+  <main>
+    <!-- HERO -->
+    <section class="hero">
+      <div class="rune-badge">⚔️ D&D • Комедійний Dungeon Crawler • Модульна некромантія</div>
 
-    <!-- ЦЕНТРАЛЬНА КОЛОНКА: Скелет та Здоров'я кісток -->
-    <section id="skeletonPanel" class="panel skeleton-panel"></section>
+      <svg class="skull-emblem" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <path d="M22 44C22 24 78 24 78 44C78 57 70 63 65 68V81H35V68C30 63 22 57 22 44Z" fill="#d8d2c5" stroke="#323644" stroke-width="3"/>
+        <ellipse cx="38" cy="46" rx="8" ry="9" fill="#121316"/>
+        <ellipse cx="62" cy="46" rx="8" ry="9" fill="#121316"/>
+        <circle cx="38" cy="46" r="3" fill="#5cb85c"/>
+        <circle cx="62" cy="46" r="3" fill="#5cb85c"/>
+        <path d="M50 53L46 62H54L50 53Z" fill="#121316"/>
+        <line x1="42" y1="72" x2="42" y2="81" stroke="#121316" stroke-width="2.5"/>
+        <line x1="50" y1="72" x2="50" y2="81" stroke="#121316" stroke-width="2.5"/>
+        <line x1="58" y1="72" x2="58" y2="81" stroke="#121316" stroke-width="2.5"/>
+      </svg>
 
-    <!-- ПРАВА КОЛОНКА: Інвентар гравця, Тест луту, Лог -->
-    <section class="panel sidebar-panel">
-      <div id="inventoryPanel" class="card"></div>
+      <h1>Епічні пригоди <span class="highlight">супового набору</span> Темного Лорда</h1>
+      <p>
+        Комедійний dungeon crawler у сеттингу D&D, де ти граєш не за славетного героя, а за дрібного скелета-посіпаку, якому набридло розсипатися на порох заради примх господаря.
+      </p>
 
-      <!-- Тестовий блок (можна легко видалити або сховати атрибутом hidden) -->
-      <div id="debugLootPanel" class="card" style="border-style: dashed; opacity: 0.9;">
-        <h3>🧪 Тест генератора луту</h3>
-        <div class="loot-controls">
-          <!-- Кістки -->
-          <div style="display:inline-flex; gap:4px; align-items:center">
-            <select id="lootBoneType">
-              <option value="">🎲 Випадкова кістка</option>
-            </select>
-            <button class="btn btn-sm" data-loot="bone">+ Кістка</button>
+      <div class="hero-actions">
+        <a href="skeleton.html" class="btn-hero btn-hero-play">💀 Відчинити шафу (Грати)</a>
+        <a href="rules.html" class="btn-hero btn-hero-rules">📜 Інструкція з експлуатації кісток</a>
+      </div>
+    </section>
+
+    <!-- ПРО ГРУ + ВІДЕО 1 -->
+    <section class="story-section">
+      <div class="story-card">
+        <div class="story-text">
+          <div class="story-kicker">☠️ Будні нижчого юніта</div>
+          <h2>Моторошні скелети! Скелетрони! Мега-кістки!</h2>
+          <p>
+            І ще сотня пафосних імен, які вигадують самі собі найслабші посіпаки на варті Темних Лордів. Та як би гучно вони себе не називали, по суті вони всього лиш гарматне м’ясо… щоправда, самого м’яса вже давно не лишилося.
+          </p>
+          <p>
+            Життя найнижчого юніта в підземеллі рутинне й невдячне: подай, принеси, вичисти, видобудь. А коли навідуються пригодники — героїчно розсипся заради Володаря. От тільки вмирати ніхто не хоче — навіть ці дрібні й безталанні душі.
+          </p>
+          <div class="story-quote">
+            <strong>У чому суть?</strong> Ти — випадкова душа з минулим життям (від Ботана й Безхатька до Змія Горинича чи Сина маминої подруги), запхнута ритуалом у купу кісток. Рівнів і досвіду тут немає: твоя сила залежить виключно від того, які ребра, черепи та кінцівки ти до себе прикрутиш і чим озброїшся.
           </div>
+        </div>
 
-          <!-- Броня -->
-          <div style="display:inline-flex; gap:4px; align-items:center">
-            <select id="lootArmorType">
-              <option value="">🎲 Випадкова броня</option>
-            </select>
-            <button class="btn btn-sm" data-loot="armor">+ Броня</button>
-          </div>
-          <button class="btn btn-sm" data-loot="weapon">+ Зброя</button>
-          <button class="btn btn-sm" data-loot="potion">+ Зілля</button>
+        <div class="video-frame">
+          <video autoplay loop muted playsinline poster="">
+            <source src="video/promo-1.mp4" type="video/mp4" />
+            Ваш браузер не підтримує відтворення відео.
+          </video>
+          <div class="video-caption">Типовий робочий день у підземеллі Темного Лорда</div>
         </div>
       </div>
+    </section>
 
-      <div id="logPanel" class="card log-card"></div>
+    <!-- ГОЛОВНІ ФІШКИ + ВІДЕО 2 -->
+    <section class="features-section">
+      <div class="section-title">Головні фішки гри</div>
+      <div class="features-layout">
+        <div class="video-frame video-tall">
+          <video autoplay loop muted playsinline poster="">
+            <source src="video/promo-2.mp4" type="video/mp4" />
+            Ваш браузер не підтримує відтворення відео.
+          </video>
+          <div class="video-caption">Головне — дійти до фіналу хоча б щелепою</div>
+        </div>
+
+        <div class="features-grid">
+          <div class="feature-box">
+            <h3>🦴 Модульний конструктор тіла</h3>
+            <p>
+              Збирай скелета з кісток різних істот та розмірів (від карликових до гігантських), поєднуй їх у комплекти заради бонусів, втрачай кінцівки в бою та бийся власним голим черепом, якщо більше нічого не лишилося.
+            </p>
+          </div>
+
+          <div class="feature-box">
+            <h3>⚔️ Спорядження замість прокачки</h3>
+            <p>
+              Усі закляття та прийоми «зашиті» у зброю й обладунки. Знайди Тріснутий Екскалібур Твоєї мамки із присмаком Благословіння, бий ворогів рулькою, тапком чи вантузом на ланцюгу та пий невідоме вариво.
+            </p>
+          </div>
+
+          <div class="feature-box">
+            <h3>⏳ Немертвий тайм-менеджмент</h3>
+            <p>
+              Короткий відпочинок — це 5-хвилинний перекур, щоб перемотати суглоби ізострічкою. Довгий відпочинок — кидок 1к20 у роках: поки ти лежиш купою пилу, у підземеллі встигає змінитися Темний Лорд.
+            </p>
+          </div>
+
+          <div class="feature-box">
+            <h3>🏆 Головне — місія</h3>
+            <p>
+              Партія перемагає, якщо завдання Володаря виконано. Навіть якщо від усього загону до фіналу доповзла одна щелепа, що сумно клацає в кутку.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ПОРТАЛИ (4 ДВЕРІ ПІДЗЕМЕЛЛЯ) -->
+    <section class="portals-section">
+      <div class="section-title">Обери двері підземелля</div>
+      <div class="portals-grid">
+
+        <a href="skeleton.html" class="portal-card featured">
+          <div>
+            <div class="portal-top">
+              <span class="portal-icon">💀</span>
+              <span class="portal-tag">Грати</span>
+            </div>
+            <h2>Скелет у шафі</h2>
+            <p>
+              Кабінет гравця: збирай свого мерця з кісток різних істот, екіпіруй зброю, пий невідомі зілля, відпочивай на перекурах та кидай кубики.
+            </p>
+          </div>
+          <span class="portal-enter">Увійти в кабінет →</span>
+        </a>
+
+        <a href="dm.html" class="portal-card">
+          <div>
+            <div class="portal-top">
+              <span class="portal-icon">🔮</span>
+              <span class="portal-tag">Майстерня</span>
+            </div>
+            <h2>Кухня Темного Лорда</h2>
+            <p>
+              Кабінет Майстра: швидка генерація луту, кісток, зачарованої зброї, зіль та підказок для ведення партії.
+            </p>
+          </div>
+          <span class="portal-enter">Розпалити горно →</span>
+        </a>
+
+        <a href="rules.html" class="portal-card">
+          <div>
+            <div class="portal-top">
+              <span class="portal-icon">📜</span>
+              <span class="portal-tag">Правила</span>
+            </div>
+            <h2>Інструкція з експлуатації кісток</h2>
+            <p>
+              Анатомія, механіка бою, довідник душ, конструктор кісток, каталог зброї, таємниці зіль та 67 класових заклять.
+            </p>
+          </div>
+          <span class="portal-enter">Читати сувій →</span>
+        </a>
+
+        <a href="contacts.html" class="portal-card">
+          <div>
+            <div class="portal-top">
+              <span class="portal-icon">🎲</span>
+              <span class="portal-tag">Контакти</span>
+            </div>
+            <h2>Кинути кістку розробнику</h2>
+            <p>
+              Знайшов баг у некромантії, маєш ідею для нової кістки чи хочеш запропонувати сет? Напиши автору проєкту.
+            </p>
+          </div>
+          <span class="portal-enter">Надіслати ворона →</span>
+        </a>
+
+      </div>
     </section>
   </main>
 
-  <!-- Модальне вікно генерації скелета -->
-  <dialog id="newCharModal" class="modal">
-    <form method="dialog" id="newCharForm">
-      <h3>Створення скелета</h3>
-      <label>Ім'я персонажа:
-        <input type="text" name="name" placeholder="Кістян, Черепуха..." />
-      </label>
-      <label>Душа (передісторія):
-        <select name="soulId" id="selectSoul"></select>
-      </label>
-      <label>Клас:
-        <select name="classId" id="selectClass"></select>
-      </label>
-      <label class="checkbox-row">
-        <input type="checkbox" name="randomizeBones" checked />
-        Випадкові розміри та походження кісток
-      </label>
-      <div class="modal-actions">
-        <button type="button" id="btnCancelModal" class="btn btn-ghost">Скасувати</button>
-        <button type="submit" class="btn btn-primary">Створити</button>
-      </div>
-    </form>
-  </dialog>
+  <footer class="site-footer">
+    Епічні пригоди супового набору Темного Лорда • Зібрано з кісток, коду та любові до D&D
+  </footer>
 
-  <script type="module" src="js/ui.js"></script>
 </body>
-
 </html>

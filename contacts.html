@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Кинути кістку розробнику — Суповий набір Темного Лорда</title>
+  <link rel="stylesheet" href="css/landing.css" />
+  <style>
+    .contact-wrap {
+      max-width: 820px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 32px 20px 56px;
+    }
+
+    .contact-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 28px 30px;
+      margin-bottom: 20px;
+    }
+
+    @media (max-width: 600px) {
+      .contact-card {
+        padding: 20px 18px;
+      }
+    }
+
+    .contact-card h1 {
+      font-size: clamp(24px, 4vw, 34px);
+      margin: 0 0 12px;
+      color: var(--text);
+      line-height: 1.2;
+    }
+
+    .contact-card h1 span {
+      color: var(--accent);
+    }
+
+    .contact-lead {
+      font-size: 16px;
+      color: var(--muted);
+      margin: 0 0 16px;
+      line-height: 1.55;
+    }
+
+    .email-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      background: var(--card);
+      border: 1px solid rgba(200, 157, 84, 0.45);
+      border-radius: 10px;
+      padding: 14px 18px;
+      margin: 20px 0;
+    }
+
+    .email-address {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--accent);
+      word-break: break-all;
+    }
+
+    .email-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn-action {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 9px 14px;
+      border-radius: 7px;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      color: var(--text);
+      transition: all 0.2s ease;
+    }
+
+    .btn-action:hover {
+      border-color: var(--accent);
+    }
+
+    .btn-action.primary {
+      background: var(--accent);
+      color: #121316;
+      border-color: var(--accent);
+    }
+
+    .btn-action.primary:hover {
+      filter: brightness(1.08);
+    }
+
+    .ideas-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    .idea-item {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px;
+    }
+
+    .idea-item strong {
+      display: block;
+      font-size: 14.5px;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+
+    .idea-item span {
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    /* Інтерактивний генератор приводу написати */
+    .dice-oracle {
+      background: var(--card);
+      border: 1px dashed var(--border);
+      border-radius: 10px;
+      padding: 18px;
+      text-align: center;
+    }
+
+    .dice-oracle h3 {
+      margin: 0 0 8px;
+      font-size: 16px;
+      color: var(--accent);
+    }
+
+    .oracle-result {
+      min-height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14.5px;
+      color: var(--text);
+      margin: 12px 0 14px;
+      padding: 10px 14px;
+      background: var(--panel);
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+  </style>
+</head>
+<body class="landing-page">
+
+  <header class="navbar">
+    <div class="nav-inner">
+      <a href="index.html" class="nav-brand">
+        <span class="nav-brand-icon">💀</span>
+        <span class="nav-brand-text">Суповий набір <span>Темного Лорда</span></span>
+      </a>
+      <nav class="nav-links" aria-label="Головне меню">
+        <a href="skeleton.html" class="nav-link primary">💀 Скелет у шафі (Грати)</a>
+        <a href="dm.html" class="nav-link">🔮 Кухня Темного Лорда</a>
+        <a href="rules.html" class="nav-link">📜 Інструкція з кісток</a>
+        <a href="contacts.html" class="nav-link active">🎲 Кинути кістку розробнику</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="contact-wrap">
+    <section class="contact-card">
+      <div class="rune-badge">🐦 Поштовий Ворон Склепу</div>
+      <h1>Кинути кістку <span>розробнику</span></h1>
+      <p class="contact-lead">
+        Одразу чесно: це <strong>не комерційний проєкт</strong> і не черговий стартап із монетизацією дихання. Сайт створено виключно для того, щоб весело провести час із друзями за столом, позбирати абсурдних скелетів і посміятися з невдалих кидків кубика.
+      </p>
+      <p class="contact-lead">
+        Але якщо ти <strong>Гравець</strong>, <strong>Майстер підземель</strong> або просто заблукав у цей склеп і в тебе з'явилася крута ідея щодо правил, балансу чи нового луту — кидай звістку на пошту. Буду щиро радий живому фідбеку та реальному імпакту!
+      </p>
+
+      <div class="email-box">
+        <div>
+          <div class="muted" style="font-size: 12px; margin-bottom: 2px;">Скринька некроманта:</div>
+          <div class="email-address" id="devEmail">kyrylo.bucha@gmail.com</div>
+        </div>
+        <div class="email-actions">
+          <button type="button" class="btn-action" id="btnCopyEmail">📋 Скопіювати пошту</button>
+          <a href="mailto:kyrylo.bucha@gmail.com?subject=Суповий%20набір%20Темного%20Лорда%20—%20ідея%20або%20відгук" class="btn-action primary" id="btnMailto">✉️ Написати листа</a>
+        </div>
+      </div>
+
+      <div class="ideas-list">
+        <div class="idea-item">
+          <strong>🦴 Нові кістки та сети</strong>
+          <span>Є ідея, який бонус має давати череп василіска чи комплект «Кістяний павук»? Надсилай!</span>
+        </div>
+        <div class="idea-item">
+          <strong>🧪 Зілля та зброя</strong>
+          <span>Придумав нове дивне вариво або зброю рівня «Кута тумбочки»? Додамо в генератор.</span>
+        </div>
+        <div class="idea-item">
+          <strong>🐛 Баги та історії з партій</strong>
+          <span>Щось зламалося в розрахунках або ваш загін дійшов до фіналу однією щелепою — пиши.</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ІНТЕРАКТИВНИЙ КИДОК К20 НА ПРИВІД НАПИСАТИ -->
+    <section class="contact-card">
+      <div class="dice-oracle">
+        <h3>🎲 Не знаєш, з чого почати лист? Кинь к20!</h3>
+        <div class="oracle-result" id="oracleResult">
+          Натисни кнопку нижче, щоб визначити тему твого послання Темному Лорду...
+        </div>
+        <button type="button" class="btn-action primary" id="btnRollTopic">🎲 Кинути к20 на тему листа</button>
+      </div>
+    </section>
+
+    <div class="next-page-bar">
+      <a href="index.html" class="btn-hero btn-hero-rules">← На головну</a>
+      <a href="skeleton.html" class="btn-hero btn-hero-play">💀 Відчинити шафу (Грати) →</a>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    Епічні пригоди супового набору Темного Лорда • Зібрано з кісток, коду та любові до D&D
+  </footer>
+
+  <script>
+    const EMAIL = 'kyrylo.bucha@gmail.com';
+    const btnCopy = document.getElementById('btnCopyEmail');
+    const btnMailto = document.getElementById('btnMailto');
+    const btnRoll = document.getElementById('btnRollTopic');
+    const oracleResult = document.getElementById('oracleResult');
+
+    const PROMPTS = [
+      { subject: 'Ідея для нової зброї', text: 'Запропонувати новий предмет у таблицю зброї (на кшталт «Бабусиної качалки» чи «Цеглини на мотузці»).' },
+      { subject: 'Рецепт нового зілля', text: 'Вигадати новий ефект для «Невідомого варива», від якого здригнеться вся партія.' },
+      { subject: 'Нова передісторія Душі', text: 'Запропонувати нову душу (наприклад, «Бухгалтер гільдії злодіїв» або «Кіт некроманта»).' },
+      { subject: 'Новий комплект кісток', text: 'Придумати нову комбінацію кісток і бонус сету для манекена.' },
+      { subject: 'Звіт про баг у склепі', text: 'Повідомити про помилку в підрахунку характеристик, слотів чи верстці на телефоні.' },
+      { subject: 'Історія з нашої партії', text: 'Розповісти епічну історію, як ваш суповий набір ледь не розсипався, але виконав місію!' },
+      { subject: 'Правка балансу', text: 'Підказати, яка здібність, душа чи зброя здається занадто імбовою або слабкою.' },
+      { subject: 'Просто респект некроманту', text: 'Критичний успіх! Написати коротке «Дякую, ми круто посиділи з друзями!».' }
+    ];
+
+    btnCopy.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(EMAIL);
+        btnCopy.textContent = '✅ Скопійовано!';
+        setTimeout(() => {
+          btnCopy.textContent = '📋 Скопіювати пошту';
+        }, 2200);
+      } catch {
+        prompt('Скопіюйте адресу пошти:', EMAIL);
+      }
+    });
+
+    btnRoll.addEventListener('click', () => {
+      const d20 = Math.floor(Math.random() * 20) + 1;
+      const pick = PROMPTS[Math.floor(Math.random() * PROMPTS.length)];
+      oracleResult.innerHTML = `<span>🎲 Випало <strong>${d20}</strong>: ${pick.text}</span>`;
+      btnMailto.href = `mailto:${EMAIL}?subject=${encodeURIComponent('Суповий набір — ' + pick.subject)}`;
+    });
+  </script>
+
+</body>
+</html>
