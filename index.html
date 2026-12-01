@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="uk">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Лист Скелета — D&D Трекер Гравця</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+
+<body>
+  <header class="topbar">
+    <div class="brand">💀 Лист Скелета</div>
+    <div class="topbar-actions">
+      <button id="btnGenerateChar" class="btn btn-primary">🎲 Створити / Перегенерувати</button>
+      <button id="btnShortRest" class="btn">🔥 Перекур <span id="shortRestCounter">0/2</span></button>
+      <button id="btnLongRest" class="btn">⛺ Довгий відпочинок</button>
+      <button id="btnExport" class="btn btn-ghost" title="Зберегти персонажа у файл">💾 Зберегти</button>
+      <label class="btn btn-ghost" title="Завантажити персонажа з файлу">
+        📂 Завантажити <input id="inputImport" type="file" accept=".json" hidden />
+      </label>
+    </div>
+  </header>
+
+  <main class="layout">
+    <!-- ЛІВА КОЛОНКА: Стати, Душа, Клас, Навички/Закляття -->
+    <section id="characterSheet" class="panel sheet-panel"></section>
+
+    <!-- ЦЕНТРАЛЬНА КОЛОНКА: Скелет та Здоров'я кісток -->
+    <section id="skeletonPanel" class="panel skeleton-panel"></section>
+
+    <!-- ПРАВА КОЛОНКА: Інвентар гравця, Тест луту, Лог -->
+    <section class="panel sidebar-panel">
+      <div id="inventoryPanel" class="card"></div>
+
+      <!-- Тестовий блок (можна легко видалити або сховати атрибутом hidden) -->
+      <div id="debugLootPanel" class="card" style="border-style: dashed; opacity: 0.9;">
+        <h3>🧪 Тест генератора луту</h3>
+        <div class="loot-controls">
+          <!-- Кістки -->
+          <div style="display:inline-flex; gap:4px; align-items:center">
+            <select id="lootBoneType">
+              <option value="">🎲 Випадкова кістка</option>
+            </select>
+            <button class="btn btn-sm" data-loot="bone">+ Кістка</button>
+          </div>
+
+          <!-- Броня -->
+          <div style="display:inline-flex; gap:4px; align-items:center">
+            <select id="lootArmorType">
+              <option value="">🎲 Випадкова броня</option>
+            </select>
+            <button class="btn btn-sm" data-loot="armor">+ Броня</button>
+          </div>
+          <button class="btn btn-sm" data-loot="weapon">+ Зброя</button>
+          <button class="btn btn-sm" data-loot="potion">+ Зілля</button>
+        </div>
+      </div>
+
+      <div id="logPanel" class="card log-card"></div>
+    </section>
+  </main>
+
+  <!-- Модальне вікно генерації скелета -->
+  <dialog id="newCharModal" class="modal">
+    <form method="dialog" id="newCharForm">
+      <h3>Створення скелета</h3>
+      <label>Ім'я персонажа:
+        <input type="text" name="name" placeholder="Кістян, Черепуха..." />
+      </label>
+      <label>Душа (передісторія):
+        <select name="soulId" id="selectSoul"></select>
+      </label>
+      <label>Клас:
+        <select name="classId" id="selectClass"></select>
+      </label>
+      <label class="checkbox-row">
+        <input type="checkbox" name="randomizeBones" checked />
+        Випадкові розміри та походження кісток
+      </label>
+      <div class="modal-actions">
+        <button type="button" id="btnCancelModal" class="btn btn-ghost">Скасувати</button>
+        <button type="submit" class="btn btn-primary">Створити</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script type="module" src="js/ui.js"></script>
+</body>
+
+</html>

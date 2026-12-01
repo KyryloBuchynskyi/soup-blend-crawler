@@ -1,0 +1,251 @@
+:root {
+  --bg: #121316;
+  --panel: #1b1d23;
+  --card: #23262f;
+  --border: #323644;
+  --text: #e6e8ee;
+  --muted: #9aa0b2;
+  --accent: #c89d54;
+  --danger: #d9534f;
+  --success: #5cb85c;
+  --info: #5bc0de;
+}
+
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  font-size: 16px;
+  line-height: 1.45;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 16px;
+  background: var(--panel);
+  border-bottom: 1px solid var(--border);
+  flex-wrap: wrap;
+}
+.brand { font-weight: 700; font-size: 19px; color: var(--accent); }
+.party-tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+.topbar-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+
+.btn {
+  background: var(--card);
+  color: var(--text);
+  border: 1px solid var(--border);
+  padding: 7px 12px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 14px;
+}
+.btn:hover { border-color: var(--accent); }
+.btn-primary { background: var(--accent); color: #121316; font-weight: 600; border-color: var(--accent); }
+.btn-danger { border-color: var(--danger); color: #ff8a86; }
+.btn-sm { padding: 4px 9px; font-size: 13px; }
+.btn-ghost { background: transparent; }
+.tab-btn.active { border-color: var(--accent); background: #2d2920; color: var(--accent); }
+
+.layout {
+  display: grid;
+  grid-template-columns: 1.15fr 1.1fr 0.95fr;
+  gap: 12px;
+  padding: 12px;
+  flex: 1;
+}
+@media (max-width: 1100px) {
+  .layout { grid-template-columns: 1fr; }
+}
+
+.panel { display: flex; flex-direction: column; gap: 10px; }
+.card {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 12px;
+}
+.card h3 { margin: 0 0 12px; font-size: 17px; color: var(--accent); }
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 6px;
+  text-align: center;
+}
+.stat-box {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 8px 4px;
+}
+.stat-box .label { font-size: 12px; font-weight: 600; color: var(--muted); text-transform: uppercase; }
+.stat-box .mod { font-size: 22px; font-weight: 800; color: var(--accent); line-height: 1.2; margin: 2px 0; }
+.stat-box .val { font-size: 13px; color: var(--muted); }
+
+.vitals-bar {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--card);
+  padding: 8px 10px;
+  border-radius: 6px;
+  margin-bottom: 10px;
+  flex-wrap: wrap;
+}
+.badge {
+  display: inline-block;
+  padding: 3px 8px;
+  border-radius: 4px;
+  font-size: 12px;
+  background: #2c303b;
+  border: 1px solid var(--border);
+}
+.badge-set { border-color: var(--success); color: #9be89b; }
+.badge-warn { border-color: var(--danger); color: #ff9c99; }
+
+.bone-node {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--accent);
+  border-radius: 6px;
+  padding: 7px 10px;
+  margin-bottom: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.bone-node.state-1 { border-left-color: var(--danger); opacity: 0.85; }
+.bone-node.state-3 { border-left-color: var(--success); }
+
+.list-item {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 8px;
+  margin-bottom: 6px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+}
+.muted { color: var(--muted); font-size: 13px; }
+.log-entry { font-size: 13px; padding: 5px 0; border-bottom: 1px solid #262932; }
+.loot-controls { display: flex; flex-wrap: wrap; gap: 6px; }
+.log-card { max-height: 260px; overflow-y: auto; }
+
+.modal {
+  background: var(--panel);
+  color: var(--text);
+  border: 1px solid var(--accent);
+  border-radius: 8px;
+  padding: 16px;
+  width: 340px;
+}
+.modal label { display: flex; flex-direction: column; gap: 4px; margin-bottom: 10px; }
+.modal label.checkbox-row { flex-direction: row; align-items: center; }
+.modal input, .modal select {
+  background: var(--card);
+  color: var(--text);
+  border: 1px solid var(--border);
+  padding: 6px;
+  border-radius: 5px;
+}
+.modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px; }
+
+/* Графічний контейнер анатомії */
+.skeleton-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background: radial-gradient(circle at 50% 45%, #232733 0%, #16181e 100%);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 12px;
+  margin-bottom: 10px;
+}
+
+.skeleton-svg {
+  width: 100%;
+  max-width: 340px;
+  height: auto;
+  overflow: visible;
+  user-select: none;
+}
+
+.svg-bone {
+  cursor: pointer;
+  transition: filter 0.15s ease;
+}
+.svg-bone:hover {
+  filter: brightness(1.2);
+}
+.svg-bone.selected .bone-shape {
+  stroke: var(--accent);
+  stroke-width: 3px;
+  filter: drop-shadow(0 0 6px rgba(200, 157, 84, 0.75));
+}
+
+.bone-state-1 .bone-shape { fill: #5e2a2a; stroke: #d9534f; stroke-width: 1.5px; stroke-dasharray: 4 2; }
+.bone-state-2 .bone-shape { fill: #d8d2c5; stroke: #8c8577; stroke-width: 1.5px; }
+.bone-state-3 .bone-shape { fill: #cbe8d0; stroke: #5cb85c; stroke-width: 1.5px; }
+
+.svg-empty-slot {
+  fill: rgba(255, 255, 255, 0.04);
+  stroke: #565e75;
+  stroke-width: 1.5px;
+  stroke-dasharray: 4 4;
+}
+
+.svg-weapon {
+  fill: #9bb0cc;
+  stroke: #ffffff;
+  stroke-width: 1.2px;
+  pointer-events: none;
+}
+.svg-shield {
+  fill: #7a5836;
+  stroke: var(--accent);
+  stroke-width: 1.8px;
+  pointer-events: none;
+}
+.svg-armor-overlay {
+  fill: rgba(91, 192, 222, 0.24);
+  stroke: var(--info);
+  stroke-width: 2px;
+  pointer-events: none;
+}
+
+.inspector-box {
+  background: var(--card);
+  border: 1px solid var(--accent);
+  border-radius: 6px;
+  padding: 10px;
+}
+
+.legend-row {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  flex-wrap: wrap;
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 8px;
+}
+.dot {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  margin-right: 4px;
+  vertical-align: middle;
+}
