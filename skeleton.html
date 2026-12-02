@@ -41,10 +41,10 @@
     </button>
   </div>
 
-  <!-- ВИСУВНИЙ БЛОК ВВЕДЕННЯ КОДУ ГРОБНИЦІ (ЗАГЛУШКА) -->
+  <!-- ВИСУВНИЙ БЛОК ВВЕДЕННЯ КОДУ ГРОБНИЦІ -->
   <div id="lobbyDrawer" class="lobby-drawer">
     <div class="lobby-drawer-inner">
-      <div class="lobby-form">
+      <form id="lobbyForm" class="lobby-form">
         <label for="inputLobbyCode" style="font-size: 13px; font-weight: 700; color: var(--accent);">
           ⚰️ Номер гробниці:
         </label>
@@ -55,9 +55,9 @@
           maxlength="12"
           placeholder="НАПР. SKEL-666"
         />
-        <button type="button" id="btnConnectLobby" class="btn btn-primary">🔗 Увійти в склеп</button>
+        <button type="submit" id="btnConnectLobby" class="btn btn-primary">🔗 Увійти в склеп</button>
         <button type="button" id="btnDisconnectLobby" class="btn btn-danger btn-sm" hidden>Вийти</button>
-      </div>
+      </form>
       <div class="lobby-status-text" id="lobbyStatusText">
         Введи код гробниці від Майстра, щоб синхронізувати перекури, довгий відпочинок та роздачу луту.
       </div>
@@ -132,50 +132,6 @@
     <button id="btnShortRest" type="button">Перекур <span id="shortRestCounter">0/2</span></button>
     <button id="btnLongRest" type="button">Довгий відпочинок</button>
   </div>
-
-  <!-- Логіка заглушки підключення до гробниці (лобі) -->
-  <script>
-    (() => {
-      const btnToggle = document.getElementById('btnToggleLobby');
-      const drawer = document.getElementById('lobbyDrawer');
-      const inputCode = document.getElementById('inputLobbyCode');
-      const btnConnect = document.getElementById('btnConnectLobby');
-      const btnDisconnect = document.getElementById('btnDisconnectLobby');
-      const statusText = document.getElementById('lobbyStatusText');
-      const btnLabel = document.getElementById('lobbyBtnLabel');
-      const dot = document.getElementById('lobbyDot');
-
-      btnToggle.addEventListener('click', () => {
-        drawer.classList.toggle('open');
-        if (drawer.classList.contains('open')) inputCode.focus();
-      });
-
-      btnConnect.addEventListener('click', () => {
-        const code = inputCode.value.trim().toUpperCase();
-        if (!code) {
-          statusText.innerHTML = '<span style="color: var(--danger);">⚠️ Спочатку введи номер гробниці (наприклад, SKEL-666).</span>';
-          inputCode.focus();
-          return;
-        }
-
-        dot.classList.add('connected');
-        btnLabel.textContent = `⚰️ Гробниця: ${code}`;
-        inputCode.disabled = true;
-        btnConnect.hidden = true;
-        btnDisconnect.hidden = false;
-        statusText.innerHTML = `<span style="color: var(--success);">🟢 Підключено до гробниці <strong>${code}</strong></span> (демо-режим: очікування живого сервера Майстра).`;
-      });
-
-      btnDisconnect.addEventListener('click', () => {
-        dot.classList.remove('connected');
-        btnLabel.textContent = '⚰️ Гробниця (Лобі): Офлайн';
-        inputCode.disabled = false;
-        btnConnect.hidden = false;
-        btnDisconnect.hidden = true;
-        statusText.textContent = 'Відключено від гробниці. Перекури та відпочинок керуються локально.';
-      });
-    })();
-  </script>
 
   <script type="module" src="js/ui.js"></script>
 </body>

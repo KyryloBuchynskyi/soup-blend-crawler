@@ -1,3 +1,5 @@
+// js/engine.js
+
 import {
   GAME_CONSTANTS,
   SOULS,
@@ -299,8 +301,8 @@ export function getAvailableParentBones(bones, candidateTypeId) {
       const childRules = childType?.whenAttachedTo?.[attachKey];
       childRules?.disableParentSlots?.forEach(s => disabledSlots.add(s));
 
-      // Якщо зверху на торсі стоїть ще один торс — шию в нижній торс вставити не можна
-      if (parent.typeId === 3 && child.typeId === 3 && attachKey === 'torsoTop') {
+      // Якщо зверху на торсі стоїть ще один торс — шиї на нижньому торсі заблоковані
+      if (parent.typeId === 3 && child.typeId === 3) {
         disabledSlots.add('neck');
       }
     }

@@ -1,0 +1,434 @@
+/* ==========================================
+   СТИЛІ КАБІНЕТУ МАЙСТРА (DM.HTML)
+   ========================================== */
+
+.dm-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 16px;
+  background: #16181e;
+  border-bottom: 1px solid var(--border);
+  flex-wrap: wrap;
+}
+
+.dm-lobby-box {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.lobby-code-badge {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: 1.2px;
+  color: var(--accent);
+  background: var(--card);
+  border: 1px solid rgba(200, 157, 84, 0.5);
+  padding: 5px 12px;
+  border-radius: 6px;
+}
+
+.dm-rest-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.dm-layout {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr 0.9fr;
+  gap: 14px;
+  padding: 14px 16px;
+  max-width: 1520px;
+  margin: 0 auto;
+}
+
+@media (max-width: 1140px) {
+  .dm-layout {
+    grid-template-columns: 1.2fr 1fr;
+  }
+  .dm-log-col {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 780px) {
+  .dm-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+.party-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+
+.party-header h2 {
+  margin: 0;
+  font-size: 18px;
+  color: var(--accent);
+}
+
+/* Картка скелета в ініціативі */
+.skel-accordion-item {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  margin-bottom: 10px;
+  overflow: hidden;
+  transition: border-color 0.2s ease;
+}
+
+.skel-accordion-item.expanded {
+  border-color: var(--accent);
+}
+
+.skel-row-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 12px;
+  cursor: pointer;
+  user-select: none;
+  flex-wrap: wrap;
+}
+
+.skel-row-header:hover {
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.skel-row-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 180px;
+  flex: 1;
+}
+
+.init-arrows {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.btn-arrow {
+  background: var(--panel);
+  color: var(--muted);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  font-size: 10px;
+  line-height: 1;
+  padding: 4px 7px;
+  cursor: pointer;
+}
+
+.btn-arrow:hover:not(:disabled) {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+.btn-arrow:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+
+.skel-name-block strong {
+  display: block;
+  font-size: 15px;
+  color: var(--text);
+}
+
+.skel-name-block span {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.skel-row-stats {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.stat-chip {
+  font-size: 12.5px;
+  font-weight: 700;
+  padding: 4px 8px;
+  border-radius: 6px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  white-space: nowrap;
+}
+
+.hp-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.btn-hp {
+  background: var(--panel);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  padding: 4px 9px;
+  font-weight: 800;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.btn-hp.minus:hover {
+  border-color: var(--danger);
+  color: var(--danger);
+}
+
+.btn-hp.plus:hover {
+  border-color: var(--success);
+  color: var(--success);
+}
+
+/* Розгорнутий скелет */
+.skel-body {
+  border-top: 1px solid var(--border);
+  padding: 14px;
+  background: #14161b;
+}
+
+.skel-mini-stats {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+
+.mini-stat-pill {
+  font-size: 12px;
+  padding: 3px 8px;
+  border-radius: 5px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  color: var(--text);
+}
+
+.mannequin-inspector-grid {
+  display: grid;
+  grid-template-columns: 1.05fr 0.95fr;
+  gap: 12px;
+  align-items: start;
+}
+
+@media (max-width: 640px) {
+  .mannequin-inspector-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Схема кісток скелета */
+.dm-mannequin {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px;
+}
+
+.mannequin-zone {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.zone-label {
+  font-size: 10.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  color: var(--muted);
+}
+
+.zone-nodes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.bone-node {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--accent);
+  border-radius: 6px;
+  padding: 6px 8px;
+  font-size: 11.5px;
+  color: var(--text);
+  cursor: pointer;
+  text-align: left;
+  flex: 1 1 calc(50% - 5px);
+  min-width: 115px;
+  transition: all 0.15s ease;
+}
+
+.bone-node:hover {
+  border-color: var(--accent);
+}
+
+.bone-node.selected {
+  border-color: var(--accent);
+  background: rgba(200, 157, 84, 0.16);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+
+.bone-node.state-1 {
+  border-left: 3px solid var(--danger);
+  opacity: 0.88;
+}
+
+.bone-node.state-3 {
+  border-left: 3px solid var(--success);
+}
+
+.bone-node-title {
+  font-weight: 700;
+  display: block;
+}
+
+.bone-node-sub {
+  font-size: 10.5px;
+  color: var(--muted);
+  display: block;
+  margin-top: 2px;
+}
+
+/* Інспектор обраної кістки */
+.bone-inspector {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 12px;
+  font-size: 13px;
+}
+
+.bone-inspector h4 {
+  margin: 0 0 8px;
+  font-size: 14.5px;
+  color: var(--accent);
+}
+
+.bone-state-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 6px 8px;
+  margin: 8px 0;
+  flex-wrap: wrap;
+}
+
+.bone-state-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.inspector-section {
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+}
+
+.inspector-gear-tag {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 6px 8px;
+  margin-top: 6px;
+  font-size: 12px;
+}
+
+/* Спільний інвентар Майстра */
+.dm-inv-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 12px;
+  max-height: 540px;
+  overflow-y: auto;
+}
+
+.dm-inv-item {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px 12px;
+  font-size: 13px;
+}
+
+.dm-inv-item-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.dm-inv-item-controls {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+}
+
+.dm-select-sm {
+  background: var(--panel);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  padding: 4px 8px;
+  font-size: 12px;
+  flex: 1;
+  min-width: 115px;
+}
+
+/* Лог та кубики */
+.dice-bar {
+  display: flex;
+  gap: 5px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+
+.dm-log-list {
+  max-height: 540px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 12.5px;
+}
+
+.dm-log-entry {
+  background: var(--card);
+  border-left: 2px solid var(--accent);
+  padding: 6px 9px;
+  border-radius: 4px;
+  color: var(--muted);
+}
+
+.dm-log-entry strong {
+  color: var(--text);
+}

@@ -1,4 +1,6 @@
-import { GAME_CONSTANTS, SOULS, CLASSES, BONE_STATES } from './data.js';
+// js/state.js
+
+import { GAME_CONSTANTS, SOULS, CLASSES, BONE_STATES, BONE_TYPES, BONE_SIZES } from './data.js';
 import {
   destroyBoneAndPrune,
   canEquipItem,
@@ -27,6 +29,12 @@ const defaultState = {
 let state = loadState();
 const listeners = new Set();
 
+let onLootDroppedHandler = null;
+
+export function setLootDropHandler(fn) {
+  onLootDroppedHandler = typeof fn === 'function' ? fn : null;
+}
+
 function notify() {
   saveState();
   for (const listener of listeners) {
@@ -51,12 +59,98 @@ function saveState() {
   }
 }
 
+// Допоміжна функція: знаходить найвищий торс і переносить на нього шиї з нижніх торсів
+function normalizeNecksToTopTorso(char, inventoryBones = [], sendOverflowToDm = false) {
+  if (!char?.bones) return 0;
+
+  const torsos = char.bones.filter(b => b.typeId === 3);
+  if (torsos.length === 0) return 0;
+
+  const torsoIds = new Set(torsos.map(t => t.uid));
+  const parentTorsoIds = new Set(
+    torsos.map(t => t.parentId).filter(pid => pid && torsoIds.has(pid))
+  );
+
+  // Верхній торс — той, на якому зверху вже немає іншого торса
+  const topTorso = torsos.find(t => !parentTorsoIds.has(t.uid)) || torsos[torsos.length - 1];
+  const lowerTorsoIds = new Set(torsos.filter(t => t.uid !== topTorso.uid).map(t => t.uid));
+
+  if (lowerTorsoIds.size === 0) return 0;
+
+  const misplacedNecks = char.bones.filter(
+    b => b.typeId === 2 && b.parentId && lowerTorsoIds.has(b.parentId)
+  );
+  if (misplacedNecks.length === 0) return 0;
+
+  // Рахуємо ліміт ший на верхньому торсі
+  const torsoType = BONE_TYPES.items.find(t => t.id === 3);
+  const sizeMod = torsoType?.scaleSlotsWithSize
+    ? (BONE_SIZES.items.find(s => s.id === topTorso.sizeId)?.slotMod ?? 0)
+    : 0;
+  const neckCfg = torsoType?.baseSlots?.neck || { base: 1, min: 1 };
+  const maxNecks = Math.max(neckCfg.min ?? 1, (neckCfg.base ?? 1) + sizeMod);
+
+  const existingTopNecks = char.bones.filter(
+    b => b.typeId === 2 && b.parentId === topTorso.uid
+  ).length;
+  let freeSlots = Math.max(0, maxNecks - existingTopNecks);
+
+  const overflowNeckIds = new Set();
+  for (const neck of misplacedNecks) {
+    if (freeSlots > 0) {
+      neck.parentId = topTorso.uid;
+      neck.attachSlot = 'neck';
+      freeSlots--;
+    } else {
+      overflowNeckIds.add(neck.uid);
+    }
+  }
+
+  // Якщо на новому верхньому торсі менше слотів під шиї — зайві шиї (разом з головами) відпадають
+  let detachedCount = 0;
+  if (overflowNeckIds.size > 0) {
+    const toDetach = new Set(overflowNeckIds);
+    let added = true;
+    while (added) {
+      added = false;
+      for (const b of char.bones) {
+        if (!toDetach.has(b.uid) && b.parentId && toDetach.has(b.parentId)) {
+          toDetach.add(b.uid);
+          added = true;
+        }
+      }
+    }
+
+    const detachedBones = char.bones
+      .filter(b => toDetach.has(b.uid))
+      .map(b => ({ ...b, parentId: null, attachSlot: null }));
+    char.bones = char.bones.filter(b => !toDetach.has(b.uid));
+
+    const sentToDm = Boolean(
+      sendOverflowToDm &&
+      onLootDroppedHandler?.({
+        reason: 'collapsed',
+        sourceName: char.name,
+        bones: detachedBones,
+        items: []
+      })
+    );
+
+    if (!sentToDm) {
+      inventoryBones.push(...detachedBones);
+    }
+    detachedCount = detachedBones.length;
+  }
+
+  return detachedCount;
+}
+
 function loadState() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (raw) {
       const parsed = JSON.parse(raw);
-      return {
+      const loaded = {
         ...defaultState,
         ...parsed,
         inventory: {
@@ -64,6 +158,10 @@ function loadState() {
           items: parsed.inventory?.items || []
         }
       };
+      if (loaded.character) {
+        normalizeNecksToTopTorso(loaded.character, loaded.inventory.bones, false);
+      }
+      return loaded;
     }
   } catch (e) {
     console.error('Помилка читання збереження:', e);
@@ -146,11 +244,16 @@ export function generateCharacter({ name, soulId, classId, randomizeBones = true
   }
 
   const equipment = [];
+  const startingItems = [];
   if (isChampion) {
-    const wpn = generateWeapon();
-    if (wpn) {
-      wpn.equipped = true;
-      equipment.push(wpn);
+    const count = Number(chosenSoul?.onCreate?.count || 1);
+    for (let i = 0; i < count; i++) {
+      const wpn = generateWeapon();
+      if (wpn) {
+        wpn.equipped = false;
+        wpn.boneUid = null;
+        startingItems.push(wpn);
+      }
     }
   }
 
@@ -172,10 +275,13 @@ export function generateCharacter({ name, soulId, classId, randomizeBones = true
 
   state.character = char;
   state.shortRestsUsed = 0;
-  state.inventory = { bones: [], items: [] };
+  state.inventory = { bones: [], items: startingItems };
   state.log = [];
 
-  addLog(`💀 Створено скелета: ${char.name} (${chosenSoul?.name}, ${chosenClass?.name}).`);
+  const lootLog = startingItems.length
+    ? ` ⚔️ Стартова зброя в інвентарі: ${startingItems.map(w => `«${w.name}»`).join(', ')}.`
+    : '';
+  addLog(`💀 Створено скелета: ${char.name} (${chosenSoul?.name}, ${chosenClass?.name}).${lootLog}`);
   return char;
 }
 
@@ -219,17 +325,29 @@ export function destroyBone(boneUid) {
   const droppedUids = new Set(droppedEquipment.map(i => i.uid));
   char.equipment = char.equipment.filter(i => !droppedUids.has(i.uid));
 
-  for (const b of detachedBones) {
-    state.inventory.bones.push({ ...b, parentId: null });
-  }
-  for (const item of droppedEquipment) {
-    state.inventory.items.push({ ...item, equipped: false, boneUid: null });
+  const cleanDetachedBones = detachedBones.map(b => ({ ...b, parentId: null, attachSlot: null }));
+  const cleanDroppedItems = droppedEquipment.map(item => ({ ...item, equipped: false, boneUid: null }));
+
+  const sentToDm = Boolean(
+    (cleanDetachedBones.length || cleanDroppedItems.length) &&
+    onLootDroppedHandler?.({
+      reason: 'collapsed',
+      sourceName: char.name,
+      bones: cleanDetachedBones,
+      items: cleanDroppedItems
+    })
+  );
+
+  if (!sentToDm) {
+    state.inventory.bones.push(...cleanDetachedBones);
+    state.inventory.items.push(...cleanDroppedItems);
   }
 
+  const destLabel = sentToDm ? 'у спільний інвентар лобі' : 'в рюкзак';
   addLog(
     `💥 Знищено «${targetBone.name}»` +
-    (detachedBones.length ? ` (відпало в рюкзак: ${detachedBones.length} кіст.)` : '') +
-    (droppedEquipment.length ? ` (знято речей: ${droppedEquipment.length})` : '') + '.'
+    (cleanDetachedBones.length ? ` (відпало ${destLabel}: ${cleanDetachedBones.length} кіст.)` : '') +
+    (cleanDroppedItems.length ? ` (знято ${destLabel}: ${cleanDroppedItems.length} реч.)` : '') + '.'
   );
 }
 
@@ -258,7 +376,16 @@ export function attachBoneFromInventory(invBoneUid, parentBoneUid, targetSlotNam
   bone.attachSlot = chosenParent.slotName;
   char.bones.push(bone);
 
-  addLog(`🦴 Прикручено «${bone.name}».`);
+  // Якщо прикрутили торс зверху на інший торс — переносимо шиї на новий верхній торс
+  let detachedCount = 0;
+  if (bone.typeId === 3) {
+    detachedCount = normalizeNecksToTopTorso(char, state.inventory.bones, true);
+  }
+
+  addLog(
+    `🦴 Прикручено «${bone.name}»` +
+    (detachedCount ? ` (зайві шиї/голови відпали: ${detachedCount})` : '') + '.'
+  );
   return { ok: true };
 }
 
@@ -315,6 +442,43 @@ export function unequipItemToInventory(itemUid) {
   addLog(`🎒 Знято «${item.name}» в інвентар.`);
 }
 
+export function throwEquippedWeapon(itemUid) {
+  const char = state.character;
+  if (!char) return;
+
+  const idx = (char.equipment || []).findIndex(i => i.uid === itemUid);
+  if (idx === -1) return;
+
+  const [item] = char.equipment.splice(idx, 1);
+  const cleanItem = { ...item, equipped: false, boneUid: null };
+
+  const updatedStats = calculateCharacterStats(char);
+  const nextCharges = {};
+  for (const ab of updatedStats.activeAbilities) {
+    if (ab.maxCharges > 0) {
+      nextCharges[ab.id] = ab.currentCharges;
+    }
+  }
+  char.abilityCharges = nextCharges;
+
+  const sentToDm = Boolean(onLootDroppedHandler?.({
+    reason: 'thrown_hand',
+    sourceName: char.name,
+    bones: [],
+    items: [cleanItem]
+  }));
+
+  if (!sentToDm) {
+    state.inventory.items.push(cleanItem);
+  }
+
+  addLog(
+    sentToDm
+      ? `🏹 Кинуто з руки «${item.name}» — тепер у спільному інвентарі лобі!`
+      : `🏹 Кинуто з руки «${item.name}» (лобі офлайн, переміщено в інвентар).`
+  );
+}
+
 export function drinkPotionFromInventory(itemUid) {
   const idx = state.inventory.items.findIndex(i => i.uid === itemUid && i.category === 'potion');
   if (idx === -1) return;
@@ -353,13 +517,48 @@ export function drinkPotionFromInventory(itemUid) {
   addLog(`🧪 Випито невідоме зілля — це «${potion.name}»! Ефект: ${potion.effect}${rollDetails}`);
 }
 
-export function dropFromInventory(kind, uid) {
+export function dropFromInventory(kind, uid, actionReason = 'dropped') {
+  const charName = state.character?.name || 'Гравець';
+
   if (kind === 'bone') {
+    const bone = state.inventory.bones.find(b => b.uid === uid);
+    if (!bone) return;
     state.inventory.bones = state.inventory.bones.filter(b => b.uid !== uid);
+
+    const cleanBone = { ...bone, parentId: null, attachSlot: null };
+    const sentToDm = Boolean(onLootDroppedHandler?.({
+      reason: actionReason,
+      sourceName: charName,
+      bones: [cleanBone],
+      items: []
+    }));
+
+    const verb = actionReason === 'thrown' ? 'Кинуто' : 'Викинуто';
+    addLog(
+      sentToDm
+        ? `🦴 ${verb} «${bone.name}» у спільний інвентар лобі.`
+        : `🦴 ${verb} «${bone.name}» з інвентаря.`
+    );
   } else {
+    const item = state.inventory.items.find(i => i.uid === uid);
+    if (!item) return;
     state.inventory.items = state.inventory.items.filter(i => i.uid !== uid);
+
+    const cleanItem = { ...item, equipped: false, boneUid: null };
+    const sentToDm = Boolean(onLootDroppedHandler?.({
+      reason: actionReason,
+      sourceName: charName,
+      bones: [],
+      items: [cleanItem]
+    }));
+
+    const verb = actionReason === 'thrown' ? 'Кинуто' : 'Викинуто';
+    addLog(
+      sentToDm
+        ? `🎒 ${verb} «${item.name}» у спільний інвентар лобі.`
+        : `🎒 ${verb} «${item.name}» з інвентаря.`
+    );
   }
-  notify();
 }
 
 export function adjustAbilityCharge(abilityId, delta) {
@@ -435,6 +634,7 @@ export function importStateJson(jsonString) {
       items: parsed.inventory?.items || []
     }
   };
+  normalizeNecksToTopTorso(state.character, state.inventory.bones, false);
   notify();
 }
 

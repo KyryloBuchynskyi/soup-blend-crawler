@@ -1,3 +1,5 @@
+// generator.js
+
 import {
   BONE_SOURCES,
   BONE_TYPES,

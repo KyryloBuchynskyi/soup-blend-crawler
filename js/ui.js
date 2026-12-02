@@ -1,3 +1,5 @@
+// js/ui.js
+
 import {
   GAME_CONSTANTS,
   SOULS,
@@ -31,6 +33,7 @@ import {
   addToInventory,
   equipItemFromInventory,
   unequipItemToInventory,
+  throwEquippedWeapon,
   drinkPotionFromInventory,
   dropFromInventory,
   adjustAbilityCharge,
@@ -38,7 +41,8 @@ import {
   exportStateJson,
   importStateJson,
   getInventoryCapacity,
-  rollDie
+  rollDie,
+  setLootDropHandler
 } from './state.js';
 import {
   buildHeadSvg,
@@ -53,6 +57,7 @@ import {
   buildMultiHandGripLines,
   buildMultiHandGripMarkers
 } from './svg-weapon.js';
+import { connectPlayerToLobby, sendDroppedLootToDm, isFirebaseConfigured } from './sync.js';
 
 let selectedBoneUid = null;
 
@@ -191,8 +196,6 @@ function buildWeaponEntriesForActions(char, calc, state) {
     const elementDmg = Number(element?.modifiers?.damage || 0);
     const elementIcon = element ? getElementEmoji(element.damageType) : '';
 
-    // Якщо в item.modifiers.damage вже враховано бонус стихії (коли генератор злив модифікатори),
-    // відділяємо чистий бонус якості зброї від стихійного бонусу, щоб не подвоїти
     const hasMergedElementMod = Boolean(element && item.modifiers && Object.prototype.hasOwnProperty.call(item.modifiers, 'damage') && rawItemDmgMod >= elementDmg && !item.separateElementDamage);
     const qualityDmgMod = hasMergedElementMod ? (rawItemDmgMod - elementDmg) : rawItemDmgMod;
 
@@ -238,7 +241,6 @@ function buildWeaponEntriesForActions(char, calc, state) {
 
   const entries = [];
 
-  // 1. Якщо зброї немає взагалі — Кулак
   if (equippedWeapons.length === 0) {
     const fistDice = isMonk ? '1к4' : '1к1';
     const fistStatMod = isMonk ? Math.max(strMod, dexMod) : strMod;
@@ -262,7 +264,6 @@ function buildWeaponEntriesForActions(char, calc, state) {
   } else {
     const evaluatedEquipped = equippedWeapons.map(w => evaluateWeapon(w, false));
 
-    // 2.1. Дворучна зброя з максимальним уроном
     const twoHanded = evaluatedEquipped
       .filter(w => w.hands >= 2)
       .sort((a, b) => b.avgScore - a.avgScore);
@@ -279,12 +280,11 @@ function buildWeaponEntriesForActions(char, calc, state) {
         hitBonus: best2H.hitBonus,
         extraEffect: best2H.extraEffect,
         throwAction: best2H.isThrown
-          ? { label: '🎒 Викинути в інвентар', attr: `data-unequip="${best2H.uid}"` }
+          ? { label: '💥 Кинути з руки', attr: `data-throw-hand="${best2H.uid}"` }
           : null
       });
     }
 
-    // 2.2. Дві одноручні зброї з максимальним уроном
     const oneHanded = evaluatedEquipped
       .filter(w => w.hands === 1 && !w.isThrownOnly)
       .sort((a, b) => b.avgScore - a.avgScore)
@@ -301,12 +301,11 @@ function buildWeaponEntriesForActions(char, calc, state) {
         hitBonus: w.hitBonus,
         extraEffect: w.extraEffect,
         throwAction: w.isThrown
-          ? { label: '🎒 Викинути в інвентар', attr: `data-unequip="${w.uid}"` }
+          ? { label: '💥 Кинути з руки', attr: `data-throw-hand="${w.uid}"` }
           : null
       });
     });
 
-    // 2.3. Метальна зброя з максимальним уроном
     const thrownCandidates = [
       ...equippedWeapons.filter(w => {
         const meta = resolveWeaponMeta(w);
@@ -332,14 +331,13 @@ function buildWeaponEntriesForActions(char, calc, state) {
           hitBonus: bestThrown.hitBonus,
           extraEffect: bestThrown.extraEffect,
           throwAction: bestThrown.isEquipped
-            ? { label: '🎒 Викинути в інвентар', attr: `data-unequip="${bestThrown.uid}"` }
-            : { label: '💥 Кинути з інвентаря', attr: `data-drop-kind="item" data-drop-uid="${bestThrown.uid}"` }
+            ? { label: '💥 Кинути з руки', attr: `data-throw-hand="${bestThrown.uid}"` }
+            : { label: '💥 Кинути з інвентаря', attr: `data-throw-inv="item" data-drop-uid="${bestThrown.uid}"` }
         });
       }
     }
   }
 
-  // 3. Якщо немає метальної зброї, але є кістка в інвентарі — виводимо назву кістки (1к4)
   const hasAnyThrownWeapon = [...equippedWeapons, ...invWeapons].some(w => {
     const meta = resolveWeaponMeta(w);
     return Boolean(w.thrown || w.thrownOnly || meta?.thrown || meta?.thrownOnly);
@@ -363,7 +361,7 @@ function buildWeaponEntriesForActions(char, calc, state) {
       extraEffect: 'Імпровізована метальна зброя з інвентаря (1к4).',
       throwAction: {
         label: '💥 Кинути кістку',
-        attr: `data-drop-kind="bone" data-drop-uid="${bone.uid}"`
+        attr: `data-throw-inv="bone" data-drop-uid="${bone.uid}"`
       }
     });
   }
@@ -392,9 +390,118 @@ function isAbilityAllowedForClass(ab, cls, soul) {
   return false;
 }
 
+// ==========================================
+// СИНХРОНІЗАЦІЯ З ГРОБНИЦЕЮ МАЙСТРА (FIREBASE)
+// ==========================================
+
+const LOBBY_STORAGE_KEY = 'dark_lord_player_lobby_code';
+let activeLobbySession = null;
+
+setLootDropHandler((payload) => {
+  if (!activeLobbySession?.code) return false;
+  sendDroppedLootToDm(activeLobbySession.code, payload);
+  return true;
+});
+
+function handleIncomingDmCommand(cmd) {
+  if (!cmd || !cmd.type) return;
+
+  switch (cmd.type) {
+    case 'HP_DELTA':
+      adjustHp(Number(cmd.delta || 0));
+      break;
+
+    case 'BONE_STATE':
+      changeBoneState(cmd.boneUid, Number(cmd.delta || 0));
+      break;
+
+    case 'BONE_DESTROY':
+      destroyBone(cmd.boneUid);
+      break;
+
+    case 'GIVE_LOOT':
+      if (cmd.bone) {
+        addToInventory({ bones: [cmd.bone] });
+      } else if (cmd.item) {
+        addToInventory({ items: [cmd.item] });
+      }
+      break;
+
+    case 'PARTY_REST':
+      restCharacter(cmd.restType === 'long' ? 'long' : 'short');
+      break;
+  }
+}
+
+function updateLobbyUiStatus({ connected, code, error }) {
+  const dot = document.getElementById('lobbyDot');
+  const btnLabel = document.getElementById('lobbyBtnLabel');
+  const statusText = document.getElementById('lobbyStatusText');
+  const inputCode = document.getElementById('inputLobbyCode');
+  const btnConnect = document.getElementById('btnConnectLobby');
+  const btnDisconnect = document.getElementById('btnDisconnectLobby');
+
+  if (dot) dot.classList.toggle('connected', Boolean(connected));
+
+  if (btnLabel) {
+    btnLabel.textContent = connected
+      ? `⚰️ Гробниця: ${code}`
+      : '⚰️ Гробниця (Лобі): Офлайн';
+  }
+
+  if (inputCode) inputCode.disabled = Boolean(connected);
+  if (btnConnect) btnConnect.hidden = Boolean(connected);
+  if (btnDisconnect) btnDisconnect.hidden = !connected;
+
+  if (statusText) {
+    if (error) {
+      statusText.innerHTML = `<span style="color: var(--danger);">⚠️ ${error}</span>`;
+    } else if (connected) {
+      statusText.innerHTML = `<span style="color: var(--success);">🟢 Підключено до гробниці <strong>${code}</strong>.</span> Зміни синхронізуються автоматично.`;
+    } else {
+      statusText.textContent = 'Введи код гробниці від Майстра, щоб синхронізувати перекури, довгий відпочинок та роздачу луту.';
+    }
+  }
+}
+
+function joinPlayerLobby(rawCode) {
+  const cleanCode = String(rawCode || '').trim().toUpperCase();
+  const inputCode = document.getElementById('inputLobbyCode');
+
+  if (!cleanCode) {
+    updateLobbyUiStatus({
+      connected: false,
+      error: 'Спочатку введи номер гробниці (наприклад, SKEL-666).'
+    });
+    inputCode?.focus();
+    return;
+  }
+
+  if (activeLobbySession) {
+    activeLobbySession.disconnect();
+    activeLobbySession = null;
+  }
+
+  activeLobbySession = connectPlayerToLobby(
+    cleanCode,
+    () => getState(),
+    handleIncomingDmCommand,
+    (status) => {
+      updateLobbyUiStatus(status);
+      if (status.connected) {
+        localStorage.setItem(LOBBY_STORAGE_KEY, cleanCode);
+      }
+    }
+  );
+}
+
 function render() {
   const state = getState();
   const char = state.character;
+
+  if (activeLobbySession && char) {
+    activeLobbySession.pushState(state);
+  }
 
   const counterEl = document.getElementById('shortRestCounter');
   if (counterEl) {
@@ -445,7 +552,7 @@ function renderCharacterSheet(char, state) {
       </div>
       <div class="muted" style="font-size:12px">
         Урон: <strong>${w.dmgFormula}</strong> <span style="opacity:0.8">(${w.modBreakdown})</span>
-        • 🎯 Попадання: <strong>${fmtMod(w.hitBonus)}</strong>
+• 🎯 Попадання: <strong>${fmtMod(w.hitBonus)}</strong>
       </div>
       ${w.extraEffect ? `
         <div style="font-size:11px;color:var(--accent)">✨ ${w.extraEffect}</div>
@@ -583,9 +690,9 @@ function renderVisualSkeletonContent(char, bones, eq, freeSlots) {
   const getHandItem = (armUid) =>
     eq.find(item => item.equipped && (item.category === 'weapon' || item.equipSlot === 'hand') && item.boneUid === armUid);
 
-  const bgLinksLayer = [];  // 1. За кістками: пунктирні лінії багаторучної зброї
-  const skeletonLayer = []; // 2. Кістки скелета
-  const weaponLayer = [];   // 3. Над кістками: зброя, щити, позначки хвату на руках
+  const bgLinksLayer = [];
+  const skeletonLayer = [];
+  const weaponLayer = [];
   const handAnchors = new Map();
 
   // 1. ТОРСИ
@@ -625,15 +732,20 @@ function renderVisualSkeletonContent(char, bones, eq, freeSlots) {
     : { y: 135, halfH: 34, halfW: 28 };
   const topTorsoTopEdge = topTorsoMeta.y - topTorsoMeta.halfH;
 
-  // 2. ШИЇ ТА ГОЛОВИ
+  // 2. ШИЇ ТА ГОЛОВИ (тільки від верхнього торса)
   const neckSlotsInfo = getAvailableParentBones(bones, 2);
   const topTorso = orderedTorsos[orderedTorsos.length - 1];
+
+  const topTorsoNecks = topTorso
+    ? necks.filter(n => n.parentId === topTorso.uid)
+    : necks;
+
   const freeNecksOnTopTorso = topTorso
     ? (neckSlotsInfo.find(s => s.parentUid === topTorso.uid)?.freeCount ?? 0)
     : 0;
 
   const headCount = Math.max(
-    necks.length + freeNecksOnTopTorso,
+    topTorsoNecks.length + freeNecksOnTopTorso,
     heads.length,
     (hasFreeSlot(1) || hasFreeSlot(2)) ? 1 : 0
   );
@@ -642,7 +754,7 @@ function renderVisualSkeletonContent(char, bones, eq, freeSlots) {
 
   for (let i = 0; i < headCount; i++) {
     const offsetIndex = headOffsets[i];
-    const neck = necks[i];
+    const neck = topTorsoNecks[i];
     const head = heads[i];
 
     const nScale = getBoneScale(neck);
@@ -1295,12 +1407,54 @@ function initEvents() {
     }
 
     if (btn.dataset.unequip) unequipItemToInventory(btn.dataset.unequip);
+    if (btn.dataset.throwHand) throwEquippedWeapon(btn.dataset.throwHand);
+    if (btn.dataset.throwInv) dropFromInventory(btn.dataset.throwInv, btn.dataset.dropUid, 'thrown');
     if (btn.dataset.drinkPotion) drinkPotionFromInventory(btn.dataset.drinkPotion);
-    if (btn.dataset.dropKind) dropFromInventory(btn.dataset.dropKind, btn.dataset.dropUid);
+    if (btn.dataset.dropKind) dropFromInventory(btn.dataset.dropKind, btn.dataset.dropUid, 'dropped');
     if (btn.dataset.charge) adjustAbilityCharge(Number(btn.dataset.charge), Number(btn.dataset.delta));
 
     if (btn.dataset.rollDie) rollDie(Number(btn.dataset.rollDie));
   });
+
+  const btnToggleLobby = document.getElementById('btnToggleLobby');
+  const lobbyDrawer = document.getElementById('lobbyDrawer');
+  const lobbyForm = document.getElementById('lobbyForm');
+  const inputLobbyCode = document.getElementById('inputLobbyCode');
+  const btnDisconnectLobby = document.getElementById('btnDisconnectLobby');
+
+  if (btnToggleLobby && lobbyDrawer) {
+    btnToggleLobby.addEventListener('click', () => {
+      lobbyDrawer.classList.toggle('open');
+      if (lobbyDrawer.classList.contains('open') && inputLobbyCode && !inputLobbyCode.disabled) {
+        inputLobbyCode.focus();
+      }
+    });
+  }
+
+  if (lobbyForm && inputLobbyCode) {
+    lobbyForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      joinPlayerLobby(inputLobbyCode.value);
+    });
+  }
+
+  if (btnDisconnectLobby) {
+    btnDisconnectLobby.addEventListener('click', () => {
+      if (activeLobbySession) {
+        activeLobbySession.disconnect();
+        activeLobbySession = null;
+      }
+      localStorage.removeItem(LOBBY_STORAGE_KEY);
+      updateLobbyUiStatus({ connected: false });
+    });
+  }
+
+  // Автопідключення, якщо код гробниці вже був збережений у браузері гравця
+  const savedCode = localStorage.getItem(LOBBY_STORAGE_KEY);
+  if (savedCode && isFirebaseConfigured()) {
+    if (inputLobbyCode) inputLobbyCode.value = savedCode;
+    joinPlayerLobby(savedCode);
+  }
 }
 
 subscribe(render);
